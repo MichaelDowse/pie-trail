@@ -120,7 +120,7 @@ const quotePanel = (stop, number) => {
         ${quote.meaning ? `<p class="meaning">${quote.meaning}</p>` : ''}
       </blockquote>
       <div class="signed">
-        <p>${quote.by}</p>
+        <p>${quote.by ?? ''}</p>
         <svg class="stamp" viewBox="0 0 120 120" role="img" aria-label="Stamped ${date} ${day.getFullYear()}">
           <defs><path id="ring-${number}" d="M60 60 m-42 0 a42 42 0 1 1 84 0 a42 42 0 1 1 -84 0"/></defs>
           <circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="34"/>
@@ -180,7 +180,7 @@ function refresh() {
 function reveal(number) {
   const stop = stops[number - 1]
   const quote = $(`#stop-${number} .quote`)
-  announce(`You’re at ${stop.shop}. ${stop.quote.text} ${stop.quote.by}.`)
+  announce(`You’re at ${stop.shop}. ${stop.quote.text} ${stop.quote.by ?? ''}`)
   go(number)
   if (reducedMotion.matches) return
 
