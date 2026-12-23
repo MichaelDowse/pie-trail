@@ -1,5 +1,6 @@
 import { stops } from './stops.js'
 import { arrival, isUncovered, lastUnlocked, sayDistance } from './trail.js'
+import { savingSteps } from './saving.js'
 
 const SAVED_AS = 'pie-trail'
 const $ = (selector, within = document) => within.querySelector(selector)
@@ -7,10 +8,12 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
 // On your own computer stop 1 moves to wherever you are, so you can unlock it from
 // your chair. None of this happens on the live site.
+//   ?app       opens the trail without saving it to a home screen; so do the rest
 //   ?real      leaves stop 1 in Havelock
 //   ?at=3      stands you at stop 3, and ?at=-43.5,172.6 anywhere else
 //   ?offline   saves the page for use with no reception
 const testing = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search)
+const onHomeScreen = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches
 
 let unlocked = load()
 let position = null
@@ -35,17 +38,6 @@ function save() {
 }
 
 /* Drawing the trail */
-
-const path = (d) =>
-  `<svg class="path" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`
-
-function trailSegment(number) {
-  const from = number % 2 ? 20 : 140
-  const to = 160 - from
-  const top = number === 1 ? 'M80 0 V100' : `M${from} 0 C${from} 34 ${from + (80 - from) / 3} 69 80 100`
-  const bottom = number === stops.length ? 'M80 0 V100' : `M80 0 C${to + (80 - to) / 3} 31 ${to} 66 ${to} 100`
-  return `<div class="paths">${path(top)}${path(bottom)}</div>`
-}
 
 const halfPie = (number) => `
   <svg class="pie" viewBox="0 0 230 230" aria-hidden="true">
@@ -83,24 +75,25 @@ function draw() {
     .map((stop, i) => {
       const number = i + 1
       const open = isUncovered(number, unlocked)
-      return `<li class="stop ${open ? 'open' : 'covered'}" id="stop-${number}" tabindex="-1">
-        ${trailSegment(number)}
-        <span class="medal" aria-hidden="true">${open ? number : ''}</span>
+      return `<li class="stop ${open ? 'open' : 'covered'}" id="stop-${number}" data-stop="${number}" tabindex="-1">
+        <span class="medal" aria-hidden="true">${number}</span>
         <div class="place">${open ? card(stop, number) : door(number)}</div>
       </li>`
     })
     .join('')
+  $('.steps').innerHTML = stops
+    .map((_, i) => `<button type="button" data-do="go" data-stop="${i + 1}"><i>${i + 1}</i></button>`)
+    .join('')
   refresh()
 }
 
-// Slips the card in behind the door, then opens the door once it's on screen.
+// Slips the card in behind the door, then opens the door once you've swiped to it.
 function uncover(number) {
   const item = $(`#stop-${number}`)
   if (!item?.classList.contains('covered')) return
   const place = $('.place', item)
   const shut = $('.door', place)
   item.classList.replace('covered', 'open')
-  $('.medal', item).textContent = number
   shut.disabled = true
   shut.classList.remove('nope')
   shut.setAttribute('aria-hidden', 'true')
@@ -114,9 +107,39 @@ function uncover(number) {
       shut.classList.add('opening')
       setTimeout(() => shut.remove(), 1500)
     },
-    { rootMargin: '-25% 0px' }
+    { threshold: 0.8 }
   )
   seen.observe(place)
+}
+
+/* Moving along the trail */
+
+const nextStop = () => Math.min(lastUnlocked(unlocked) + 1, stops.length)
+let current = 0
+
+function go(number, behavior = reducedMotion.matches ? 'instant' : 'smooth') {
+  const list = $('.stops')
+  const item = $(`#stop-${number}`)
+  if (item) list.scrollTo({ left: item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2, behavior })
+}
+
+function markCurrent() {
+  const list = $('.stops')
+  const middle = list.scrollLeft + list.clientWidth / 2
+  const gap = (item) => Math.abs(item.offsetLeft + item.offsetWidth / 2 - middle)
+  const nearest = [...list.children].reduce((best, item) => (gap(item) < gap(best) ? item : best))
+  current = Number(nearest.dataset.stop)
+  markSteps()
+}
+
+function markSteps() {
+  $('.steps').childNodes.forEach((step, i) => {
+    const number = i + 1
+    const state = unlocked[number] ? 'unlocked' : isUncovered(number, unlocked) ? stops[i].town : 'covered'
+    step.className = unlocked[number] ? 'done' : isUncovered(number, unlocked) ? 'next' : ''
+    step.setAttribute('aria-label', `Stop ${number}, ${state}`)
+    step.toggleAttribute('aria-current', number === current)
+  })
 }
 
 /* What each uncovered stop says about you */
@@ -142,33 +165,35 @@ const quotePanel = (stop, number) => {
         </svg>
       </div>
     </div>
-    ${number < stops.length ? `<a class="next" href="#stop-${number + 1}">See stop ${number + 1}</a>` : ''}`
+    ${number === lastUnlocked(unlocked) ? onward(number) : ''}`
 }
 
+const onward = (number) =>
+  number < stops.length
+    ? `<button class="go" type="button" data-do="go" data-stop="${number + 1}">On to stop ${number + 1}</button>`
+    : '<p class="sign-off">Walk far. Eat pies.</p>'
+
 const fine = (text) => `<p class="fine">${text}</p>`
-const check = (label) => `<button class="go" type="button" data-do="check">${label}</button>`
+const checkAgain = '<button class="go" type="button" data-do="check">Check again</button>'
 
 const problems = {
-  blocked: 'Location is blocked for this page. Allow it in your browser’s settings, then check again.',
+  blocked: 'Location is blocked. Allow it for Pie Trail in your phone’s settings, then check again.',
   lost: 'Your phone couldn’t work out where it is. Step outside, where the signal is better, and check again.',
-  missing: 'This browser can’t share your location. Open the page on your phone.',
+  missing: 'This device can’t share its location.',
 }
 
 function panelFor(number) {
   const stop = stops[number - 1]
   if (unlocked[number]) return ['unlocked', quotePanel(stop, number)]
-  if (problem) return [problem, `<p class="problem">${problems[problem]}</p>${problem === 'missing' ? '' : check('Check again')}`]
-  if (!position) {
-    if (watching !== null) return ['looking', '<p class="looking">Finding you…</p>']
-    return ['asking', check('How far away am I?') + fine('Uses your phone’s location. This page doesn’t save it or send it anywhere.')]
-  }
+  if (problem) return [problem, `<p class="problem">${problems[problem]}</p>${problem === 'missing' ? '' : checkAgain}`]
+  if (!position) return ['looking', `<p class="looking">Finding you…</p>${fine('Allow location when your phone asks. It isn’t saved or sent anywhere.')}`]
 
   const { state, metres } = arrival(position, stop)
   if (state === 'here') {
     return ['here', `<p class="here">You’re here.</p><button class="go" type="button" data-do="unlock" data-stop="${number}">Unlock stop ${number}</button>`]
   }
   if (state === 'rough') {
-    return ['rough', `<p class="problem">Your phone is only giving a rough location, so this could be the place. Turn on Precise Location for your browser, then check again.</p>${check('Check again')}`]
+    return ['rough', `<p class="problem">Your phone is only giving a rough location, so this could be the place. Turn on Precise Location for Pie Trail in your phone’s settings, then check again.</p>${checkAgain}`]
   }
   return ['away', `<p class="away"><strong>${sayDistance(metres)}</strong> to go</p>${fine('In a straight line. Changes as you walk.')}`]
 }
@@ -204,14 +229,8 @@ function refresh() {
   const showing = stops.filter((_, i) => isUncovered(i + 1, unlocked)).map((stop) => stop.town)
   $('.map-text').textContent = `Stops showing on the map: ${showing.join(', ')}.`
 
-  const jump = $('.jump')
-  jump.hidden = !reached
-  if (reached) {
-    const next = Math.min(reached + 1, stops.length)
-    jump.href = `#stop-${next}`
-    jump.textContent = reached < stops.length ? `Next: stop ${next}, ${stops[next - 1].town}` : 'All eight stops unlocked'
-  }
   $('.reset').hidden = !reached
+  markSteps()
 }
 
 function announce(text) {
@@ -225,7 +244,7 @@ function unlock(number) {
   for (let n = 1; n <= stops.length; n++) if (isUncovered(n, unlocked)) uncover(n)
   refresh()
   $(`#stop-${number}`).focus({ preventScroll: true })
-  $(`#stop-${number} .quote`).scrollIntoView({ block: 'center', behavior: reducedMotion.matches ? 'auto' : 'smooth' })
+  $(`#stop-${number} .quote`).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reducedMotion.matches ? 'auto' : 'smooth' })
   const next = stops[number]
   announce(`Stop ${number} unlocked. ${next ? `Stop ${number + 1} is ${next.shop}, ${next.town}.` : 'That’s all eight.'}`)
 }
@@ -285,42 +304,63 @@ function pretendPosition() {
 
 /* Listening */
 
-document.addEventListener('click', ({ target }) => {
-  const button = target.closest('button')
+const actions = {
+  check: watch,
+  go: (button) => go(Number(button.dataset.stop)),
+  unlock: (button) => unlock(Number(button.dataset.stop)),
+  map: () => $('.map').showModal(),
+  'close-map': () => $('.map').close(),
+  reset: () => {
+    if (!confirm('Cover every stop after the first and lose your stamps?')) return
+    unlocked = {}
+    save()
+    $('.map').close()
+    draw()
+    go(1, 'instant')
+  },
+}
+
+function onTap(event) {
+  // Tapping the edge of a neighbouring stop brings it over, whatever's on it.
+  const item = event.target.closest('.stop')
+  if (item && Number(item.dataset.stop) !== current) {
+    event.preventDefault()
+    return go(Number(item.dataset.stop))
+  }
+  const button = event.target.closest('button')
   if (!button) return
-  if (button.dataset.do === 'check') watch()
-  if (button.dataset.do === 'unlock') unlock(Number(button.dataset.stop))
+  actions[button.dataset.do]?.(button)
   if (button.matches('.door')) {
     button.classList.remove('nope')
     void button.offsetWidth // restarts the wobble
     button.classList.add('nope')
     announce(button.getAttribute('aria-label'))
   }
-  if (button.matches('.reset') && confirm('Cover every stop after the first and lose your stamps?')) {
-    unlocked = {}
-    save()
-    draw()
-    scrollTo({ top: 0 })
-  }
-})
+}
 
-// The GPS is hard on a battery, so it rests while the page is out of sight.
-let resume = false
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    resume = watching !== null
-    stopWatching()
-  } else if (resume) {
-    watch()
-  }
-})
+/* Opening it */
 
-draw()
-if (location.hash) $(location.hash.replace(/[^#\w-]/g, ''))?.scrollIntoView()
-navigator.permissions
-  ?.query({ name: 'geolocation' })
-  .then(({ state }) => state === 'granted' && watch())
-  .catch(() => {})
+function openTrail() {
+  $('.app').hidden = false
+  draw()
+  go(nextStop(), 'instant')
+  markCurrent()
+  $('.stops').addEventListener('scroll', markCurrent, { passive: true })
+  addEventListener('resize', () => go(current, 'instant'))
+  addEventListener('keydown', ({ key }) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[key]
+    if (step && !$('.map').open) go(Math.min(Math.max(current + step, 1), stops.length))
+  })
+  document.addEventListener('click', onTap)
+
+  // The GPS is hard on a battery, so it rests while the app is out of sight. Coming
+  // back asks again, which also picks up a change made in the phone's settings.
+  document.addEventListener('visibilitychange', () => (document.hidden ? stopWatching() : watch()))
+  watch()
+}
+
+if (onHomeScreen || (testing && location.search)) openTrail()
+else savingSteps($('.saving'), Boolean(testing))
 
 // Keeps the page working where there's no reception, which is most of the trail.
-if ('serviceWorker' in navigator && (!testing || testing.has('offline'))) navigator.serviceWorker.register('sw.js')
+if ('serviceWorker' in navigator && (!testing || onHomeScreen || testing.has('offline'))) navigator.serviceWorker.register('sw.js')

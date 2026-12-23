@@ -6,6 +6,8 @@
 <title>Te Araroa Pie Trail</title>
 <meta name="description" content="Eight pie stops from Havelock to Invercargill. Walk to one and the next is uncovered.">
 <meta name="theme-color" content="#E0A044">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pie Trail">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="art/pie.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="art/icon-180.png">
@@ -16,19 +18,29 @@
 <body>
 <div class="awning" aria-hidden="true"></div>
 
-<main>
-  <header class="intro">
-    <h1>The Te Araroa <span>Pie Trail</span></h1>
-    <p class="lead">Eight pie stops from Havelock to Invercargill. Walk to a shop to unlock it, and the next one is uncovered.</p>
-    <a class="jump" hidden></a>
-    <div class="friends" aria-hidden="true">
-      <img src="art/pie.svg" alt="" width="140" height="140">
-      <img src="art/kiwi.svg" alt="" width="200" height="182">
-    </div>
-  </header>
+<!-- In a browser: how to save it. -->
+<main class="saving" hidden>
+  <h1>The Te Araroa <span>Pie Trail</span></h1>
+  <p class="lead">Eight pie stops from Havelock to Invercargill. Walk to a shop to unlock it, and the next one is uncovered.</p>
+  <div class="friends" aria-hidden="true">
+    <img src="art/pie.svg" alt="" width="140" height="140">
+    <img src="art/kiwi.svg" alt="" width="200" height="182">
+  </div>
+  <section class="how"></section>
+</main>
 
-  <section class="map" aria-label="Map">
-    <p class="map-title">Ship Cove to Bluff</p>
+<!-- From the home screen: the trail. -->
+<main class="app" hidden>
+  <header>
+    <h1>Te Araroa <span>Pie Trail</span></h1>
+    <button class="map-button" type="button" data-do="map">Map</button>
+  </header>
+  <ol class="stops" aria-label="The stops"></ol>
+  <nav class="steps" aria-label="Go to a stop"></nav>
+</main>
+
+<dialog class="map" aria-label="Map">
+  <h2>Ship Cove to Bluff</h2>
 <svg viewBox="0 0 430 460" aria-hidden="true">
 <polygon points="217,14 237,27 261,41 268,63 270,71 275,82 276,97 292,112 288,95 289,83 299,95 304,109 312,124 334,134 376,126 361,160 358,173 331,187 323,221 288,258 275,248 280,234 280,200 246,180 254,171 269,156 275,139 277,129 272,115 267,104 261,81 248,64 237,51 229,37" fill="#DCE3C6" stroke="#3B2314" stroke-width="2.5" stroke-linejoin="round"/>
 <polygon points="218,221 231,221 231,223 224,230 221,233 229,236 232,244 234,247 242,241 249,234 261,238 260,241 253,248 252,256 260,263 245,285 233,299 219,323 231,331 221,334 207,336 179,353 171,377 161,401 165,404 140,423 118,431 101,428 91,420 75,415 53,413 50,404 61,384 84,362 107,339 119,336 150,313 169,296 177,287 188,263 202,246 212,229" fill="#A8C686" stroke="#3B2314" stroke-width="3" stroke-linejoin="round"/>
@@ -49,29 +61,18 @@
 <g class="pin" data-stop="7" hidden><line stroke="#3B2314" stroke-width="2" x1="74" y1="396" x2="83" y2="388"/><circle fill="#3B2314" cx="83" cy="388" r="3.5"/><circle fill="#B83A26" stroke="#3B2314" stroke-width="2.5" cx="74" cy="396" r="10"/><text class="pin-number" x="74" y="400.5">7</text></g>
 <g class="pin" data-stop="8" hidden><line stroke="#3B2314" stroke-width="2" x1="130" y1="410" x2="101" y2="422"/><circle fill="#3B2314" cx="101" cy="422" r="3.5"/><circle fill="#B83A26" stroke="#3B2314" stroke-width="2.5" cx="130" cy="410" r="10"/><text class="pin-number" x="130" y="414.5">8</text></g>
 </svg>
-    <p class="visually-hidden map-text"></p>
-    <ul class="key" aria-hidden="true">
-      <li><i class="dot green"></i>Start and finish</li>
-      <li><i class="dot red"></i>Pie stop</li>
-      <li><i class="dots"></i>Te Araroa</li>
-    </ul>
-  </section>
+  <p class="visually-hidden map-text"></p>
+  <ul class="key" aria-hidden="true">
+    <li><i class="dot green"></i>Start and finish</li>
+    <li><i class="dot red"></i>Pie stop</li>
+    <li><i class="dots"></i>Te Araroa</li>
+  </ul>
+  <p>Hours checked December 2026. Small-town bakeries close early and often shut over Christmas, so check before you count on one for dinner.</p>
+  <button class="go" type="button" data-do="close-map">Close</button>
+  <button class="reset" type="button" data-do="reset" hidden>Cover everything up and start again</button>
+</dialog>
 
-  <section class="trail" aria-label="The stops">
-    <p class="post">Start: Ship Cove</p>
-    <noscript><p class="noscript">This page needs JavaScript to work out how far you are from each shop.</p></noscript>
-    <ol class="stops"></ol>
-    <p class="post">Finish: Bluff</p>
-  </section>
-
-  <footer>
-    <p class="sign-off">Walk far. Eat pies.</p>
-    <p>Hours checked December 2026. Small-town bakeries close early and often shut over Christmas, so check before you count on one for dinner.</p>
-    <p>Your unlocked stops are saved on this device only. Add this page to your home screen before you start and open it from there, because Safari can clear a website’s data after a week without a visit.</p>
-    <button class="reset" type="button" hidden>Cover everything up and start again</button>
-  </footer>
-</main>
-
+<noscript><p class="noscript">This page needs JavaScript to work out how far you are from each shop.</p></noscript>
 <div class="visually-hidden announcer" aria-live="polite"></div>
 </body>
 </html>

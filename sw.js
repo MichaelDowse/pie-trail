@@ -4,6 +4,7 @@ const FILES = [
   './',
   'style.css',
   'app.js',
+  'saving.js',
   'stops.js',
   'trail.js',
   'manifest.webmanifest',
@@ -13,6 +14,7 @@ const FILES = [
   'art/pie.svg',
   'art/kiwi.svg',
   'art/icon-180.png',
+  'art/icon-192.png',
   'art/icon-512.png',
   ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `art/stop-${n}.svg`),
 ]
