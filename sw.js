@@ -1,5 +1,6 @@
 // Answers from the saved copy straight away and fetches a fresh one for next time.
-const SAVED = 'pie-trail-1'
+// Raise the number with every change you publish, so phones fetch the new files as a set.
+const SAVED = 'pie-trail-2'
 const FILES = [
   './',
   'style.css',
@@ -16,12 +17,16 @@ const FILES = [
   'art/icon-180.png',
   'art/icon-192.png',
   'art/icon-512.png',
+  'art/icon-512-round.png',
   ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `art/stop-${n}.svg`),
+  'hospital/',
+  'hospital/stops.js',
+  'hospital/manifest.webmanifest',
 ]
 
 self.addEventListener('install', (event) => {
   self.skipWaiting()
-  event.waitUntil(caches.open(SAVED).then((cache) => cache.addAll(FILES)))
+  event.waitUntil(caches.open(SAVED).then((cache) => cache.addAll(FILES.map((file) => new Request(file, { cache: 'reload' })))))
 })
 
 self.addEventListener('activate', (event) => {

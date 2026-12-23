@@ -1,4 +1,7 @@
-// The eight stops, in walking order. Coordinates decide when a stop unlocks,
+export const savedAs = 'pie-trail'
+export const signOff = 'Walk far. Eat pies.'
+
+// The eight stops, in walking order. Coordinates decide when a quote opens,
 // so check them on a map before changing one.
 export const stops = [
   {

@@ -1,6 +1,6 @@
 # Te Araroa Pie Trail
 
-Eight pie stops from Havelock to Invercargill, made from the Pie Trail poster. It's a carousel that opens at your next stop, with the ones you've been to before it and the rest covered up after it, like an advent calendar. When your phone says you're at the shop you can unlock a quote and a dated stamp, and the next stop is uncovered. Until then it tells you how far you have to go.
+Eight pie stops from Havelock to Invercargill, made from the Pie Trail poster. It's a carousel that opens at your next stop, and you can swipe to any of the others. Each stop tells you how far away it is and has a quote behind a door, like an advent calendar. When your phone says you're at the shop the door opens and the quote gets a dated stamp.
 
 It only runs from a phone's home screen. In a browser the page is just instructions for saving it there. It asks for location as soon as it opens.
 
@@ -13,19 +13,23 @@ It's a static site with nothing to install or build.
 
 On localhost, add one of these to the address to get past the save instructions. They do nothing on the live site.
 
-- `?app` opens the trail, with stop 1 moved to wherever you are so you can unlock it from your chair.
+- `?app` opens the trail, with stop 1 moved to wherever you are so its quote opens without leaving your chair.
 - `?real` opens it with stop 1 left in Havelock.
 - `?at=3` stands you at stop 3. `?at=-43.5,172.6` stands you anywhere else.
 - `?offline` saves the page for use with no reception, as the live site does.
 
-"Cover everything up and start again", under Map, clears your progress.
+"Cover the quotes and start again", under Map, clears your progress.
 
 ## Changing it
 
 - `stops.js` has the shops, their coordinates, hours and quotes.
-- `trail.js` has the rules: you've arrived within 200 metres of the shop, and reaching a later shop uncovers the ones before it.
+- `trail.js` has the rules: you've arrived within 200 metres of the shop, and your next stop is the one after the furthest you've been.
 - `saving.js` has the instructions for saving it to a home screen.
-- `sw.js` keeps the page working with no reception. Add any new file to its list.
+- `sw.js` keeps the page working with no reception. Add any new file to its list, and raise the number in `SAVED` with every change you publish, or phones keep a mix of old and new files.
+
+## The hospital test
+
+`hospital/` is a second trail for testing on foot, with eight spots around Wellington Hospital. It's at https://pietrail.dowse.nz/hospital/ and saves to a home screen as its own app with its own progress. It runs the same code and styles as the pie trail and borrows its quotes, so a change to either shows in both. You have to be within 30 metres of a spot, not 200, because they're only about 100 metres apart. Delete the folder, its lines in `sw.js` and its tests when you've finished with it.
 
 ## Putting it online
 

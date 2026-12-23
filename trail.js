@@ -1,9 +1,9 @@
 // The rules of the trail: how far away a stop is, whether you've arrived, and
-// which stops are still covered. No page or phone code in here.
+// which stop is next. No page or phone code in here.
 
-const ARRIVED_WITHIN = 200 // metres from the shop
-const GPS_SLACK = 100 // most of the phone's own error we'll forgive, in metres
-const ROUGH_FIX = 500 // a fix less certain than this can't unlock anything
+// In metres: how close counts as arrived, how much of the phone's own error to forgive
+// on top, and how vague a fix can be before it can't open a quote.
+const pieRules = { within: 200, slack: 100, rough: 500 }
 
 export function metresBetween(a, b) {
   const rad = (degrees) => (degrees * Math.PI) / 180
@@ -14,13 +14,13 @@ export function metresBetween(a, b) {
 }
 
 // 'here', 'away', or 'rough' when the phone could be at the shop but won't say.
-export function arrival(position, stop) {
+export function arrival(position, stop, { within, slack, rough } = pieRules) {
   const metres = metresBetween(position, stop)
   const accuracy = position.accuracy ?? 0
-  if (accuracy > ROUGH_FIX) {
-    return { state: metres <= accuracy + ARRIVED_WITHIN ? 'rough' : 'away', metres }
+  if (accuracy > rough) {
+    return { state: metres <= accuracy + within ? 'rough' : 'away', metres }
   }
-  return { state: metres <= ARRIVED_WITHIN + Math.min(accuracy, GPS_SLACK) ? 'here' : 'away', metres }
+  return { state: metres <= within + Math.min(accuracy, slack) ? 'here' : 'away', metres }
 }
 
 export function sayDistance(metres) {
@@ -33,8 +33,7 @@ export function lastUnlocked(unlocked) {
   return Math.max(0, ...Object.keys(unlocked).map(Number))
 }
 
-// Unlocking a stop uncovers the next one. Reaching a later shop uncovers the
-// ones before it, so skipping a town never leaves anybody stuck.
-export function isUncovered(number, unlocked) {
-  return number <= lastUnlocked(unlocked) + 1
+// The one after the furthest you've been, so skipping a town never leaves you stuck behind it.
+export function nextStop(unlocked, howMany) {
+  return Math.min(lastUnlocked(unlocked) + 1, howMany)
 }

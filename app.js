@@ -1,13 +1,16 @@
-import { stops } from './stops.js'
-import { arrival, isUncovered, lastUnlocked, sayDistance } from './trail.js'
+import { arrival, nextStop, sayDistance } from './trail.js'
 import { savingSteps } from './saving.js'
 
-const SAVED_AS = 'pie-trail'
+// The page says which trail it's for. Without a word from it, that's the pies.
+const { stops, savedAs, signOff, rules } = await import(document.documentElement.dataset.trail ?? './stops.js')
+
+const appName = document.querySelector('meta[name="apple-mobile-web-app-title"]').content
+const file = (path) => new URL(path, import.meta.url).href
 const $ = (selector, within = document) => within.querySelector(selector)
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
-// On your own computer stop 1 moves to wherever you are, so you can unlock it from
-// your chair. None of this happens on the live site.
+// On your own computer stop 1 moves to wherever you are, so its quote opens without
+// leaving your chair. None of this happens on the live site.
 //   ?app       opens the trail without saving it to a home screen; so do the rest
 //   ?real      leaves stop 1 in Havelock
 //   ?at=3      stands you at stop 3, and ?at=-43.5,172.6 anywhere else
@@ -23,7 +26,7 @@ let shopOneMoved = false
 
 function load() {
   try {
-    return JSON.parse(localStorage.getItem(SAVED_AS))?.unlocked ?? {}
+    return JSON.parse(localStorage.getItem(savedAs))?.unlocked ?? {}
   } catch {
     return {}
   }
@@ -31,7 +34,7 @@ function load() {
 
 function save() {
   try {
-    localStorage.setItem(SAVED_AS, JSON.stringify({ unlocked }))
+    localStorage.setItem(savedAs, JSON.stringify({ unlocked }))
   } catch {
     // Private browsing with storage off: the trail still works until the page closes.
   }
@@ -39,47 +42,34 @@ function save() {
 
 /* Drawing the trail */
 
-const halfPie = (number) => `
-  <svg class="pie" viewBox="0 0 230 230" aria-hidden="true">
-    <circle cx="115" cy="115" r="106" fill="#E0A044" stroke="#3B2314" stroke-width="6"/>
-    <circle cx="115" cy="115" r="92" fill="none" stroke="#3B2314" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13"/>
-    <circle cx="115" cy="115" r="76" fill="#F2C46D" stroke="#3B2314" stroke-width="5"/>
-    <text x="115" y="147" text-anchor="middle">${number}</text>
-  </svg>`
-
-const door = (number) => `
-  <button class="door" type="button" aria-label="Stop ${number}, covered. Opens after stop ${number - 1}.">
-    <span class="flap left">${halfPie(number)}</span>
-    <span class="flap right">${halfPie(number)}</span>
-    <span class="hint" aria-hidden="true">Opens after stop ${number - 1}</span>
-  </button>`
+const pie = `<img class="pie" src="${file('art/pie.svg')}" alt="">`
+const flaps = `<span class="flap left" aria-hidden="true">${pie}</span><span class="flap right" aria-hidden="true">${pie}</span>`
 
 const mapLink = (stop) =>
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${stop.shop}, ${stop.address}, ${stop.town}, New Zealand`)}`
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.mapQuery ?? `${stop.shop}, ${stop.address}, ${stop.town}, New Zealand`)}`
 
 const card = (stop, number) => `
   <article class="card">
-    <img class="art" src="art/stop-${number}.svg" alt="" width="112" height="112">
+    <img class="art" src="${file(`art/stop-${number}.svg`)}" alt="" width="112" height="112">
     <p class="town">${stop.town}</p>
     <h2>${stop.shop}</h2>
-    <p class="order"><b>Try</b> ${stop.order}</p>
+    ${stop.order ? `<p class="order"><b>Try</b> ${stop.order}</p>` : ''}
     <p class="note">${stop.note}</p>
-    <p class="hours">${stop.hours}</p>
+    ${stop.hours ? `<p class="hours">${stop.hours}</p>` : ''}
     <p class="address"><a href="${mapLink(stop)}" target="_blank" rel="noopener">${stop.address}</a></p>
     <div class="panel"></div>
+    <p class="cover">${flaps}<span class="label">Quote opens when you arrive</span></p>
     ${stop.detour ? `<p class="detour"><b>Worth a hitch off the trail</b>${stop.detour.shop}<span>${stop.detour.order}</span></p>` : ''}
   </article>`
 
 function draw() {
   $('.stops').innerHTML = stops
-    .map((stop, i) => {
-      const number = i + 1
-      const open = isUncovered(number, unlocked)
-      return `<li class="stop ${open ? 'open' : 'covered'}" id="stop-${number}" data-stop="${number}" tabindex="-1">
-        <span class="medal" aria-hidden="true">${number}</span>
-        <div class="place">${open ? card(stop, number) : door(number)}</div>
+    .map(
+      (stop, i) => `<li class="stop" id="stop-${i + 1}" data-stop="${i + 1}" tabindex="-1">
+        <span class="medal" aria-hidden="true">${i + 1}</span>
+        ${card(stop, i + 1)}
       </li>`
-    })
+    )
     .join('')
   $('.steps').innerHTML = stops
     .map((_, i) => `<button type="button" data-do="go" data-stop="${i + 1}"><i>${i + 1}</i></button>`)
@@ -87,34 +77,8 @@ function draw() {
   refresh()
 }
 
-// Slips the card in behind the door, then opens the door once you've swiped to it.
-function uncover(number) {
-  const item = $(`#stop-${number}`)
-  if (!item?.classList.contains('covered')) return
-  const place = $('.place', item)
-  const shut = $('.door', place)
-  item.classList.replace('covered', 'open')
-  shut.disabled = true
-  shut.classList.remove('nope')
-  shut.setAttribute('aria-hidden', 'true')
-  place.insertAdjacentHTML('afterbegin', card(stops[number - 1], number))
-
-  if (reducedMotion.matches || !('IntersectionObserver' in window)) return shut.remove()
-  const seen = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return
-      seen.disconnect()
-      shut.classList.add('opening')
-      setTimeout(() => shut.remove(), 1500)
-    },
-    { threshold: 0.8 }
-  )
-  seen.observe(place)
-}
-
 /* Moving along the trail */
 
-const nextStop = () => Math.min(lastUnlocked(unlocked) + 1, stops.length)
 let current = 0
 
 function go(number, behavior = reducedMotion.matches ? 'instant' : 'smooth') {
@@ -133,16 +97,17 @@ function markCurrent() {
 }
 
 function markSteps() {
+  const next = nextStop(unlocked, stops.length)
   $('.steps').childNodes.forEach((step, i) => {
     const number = i + 1
-    const state = unlocked[number] ? 'unlocked' : isUncovered(number, unlocked) ? stops[i].town : 'covered'
-    step.className = unlocked[number] ? 'done' : isUncovered(number, unlocked) ? 'next' : ''
-    step.setAttribute('aria-label', `Stop ${number}, ${state}`)
-    step.toggleAttribute('aria-current', number === current)
+    step.className = unlocked[number] ? 'done' : number === next ? 'next' : ''
+    step.setAttribute('aria-label', `Stop ${number}, ${stops[i].town}${unlocked[number] ? ', visited' : ''}`)
+    if (number === current) step.setAttribute('aria-current', 'step')
+    else step.removeAttribute('aria-current')
   })
 }
 
-/* What each uncovered stop says about you */
+/* What each stop says about you */
 
 const quotePanel = (stop, number) => {
   const { quote } = stop
@@ -165,88 +130,79 @@ const quotePanel = (stop, number) => {
         </svg>
       </div>
     </div>
-    ${number === lastUnlocked(unlocked) ? onward(number) : ''}`
+    ${number === stops.length ? `<p class="sign-off">${signOff}</p>` : ''}`
 }
-
-const onward = (number) =>
-  number < stops.length
-    ? `<button class="go" type="button" data-do="go" data-stop="${number + 1}">On to stop ${number + 1}</button>`
-    : '<p class="sign-off">Walk far. Eat pies.</p>'
 
 const fine = (text) => `<p class="fine">${text}</p>`
 const checkAgain = '<button class="go" type="button" data-do="check">Check again</button>'
 
 const problems = {
-  blocked: 'Location is blocked. Allow it for Pie Trail in your phone’s settings, then check again.',
+  blocked: `Location is blocked. Allow it for ${appName} in your phone’s settings, then check again.`,
   lost: 'Your phone couldn’t work out where it is. Step outside, where the signal is better, and check again.',
   missing: 'This device can’t share its location.',
 }
 
 function panelFor(number) {
   const stop = stops[number - 1]
-  if (unlocked[number]) return ['unlocked', quotePanel(stop, number)]
-  if (problem) return [problem, `<p class="problem">${problems[problem]}</p>${problem === 'missing' ? '' : checkAgain}`]
-  if (!position) return ['looking', `<p class="looking">Finding you…</p>${fine('Allow location when your phone asks. It isn’t saved or sent anywhere.')}`]
+  if (unlocked[number]) return quotePanel(stop, number)
+  if (problem) return `<p class="problem">${problems[problem]}</p>${problem === 'missing' ? '' : checkAgain}`
+  if (!position) return `<p class="looking">Finding you…</p>${fine('Allow location when your phone asks. It isn’t saved or sent anywhere.')}`
 
-  const { state, metres } = arrival(position, stop)
-  if (state === 'here') {
-    return ['here', `<p class="here">You’re here.</p><button class="go" type="button" data-do="unlock" data-stop="${number}">Unlock stop ${number}</button>`]
-  }
+  const { state, metres } = arrival(position, stop, rules)
   if (state === 'rough') {
-    return ['rough', `<p class="problem">Your phone is only giving a rough location, so this could be the place. Turn on Precise Location for Pie Trail in your phone’s settings, then check again.</p>${checkAgain}`]
+    return `<p class="problem">Your phone is only giving a rough location, so this could be the place. Turn on Precise Location for ${appName} in your phone’s settings, then check again.</p>${checkAgain}`
   }
-  return ['away', `<p class="away"><strong>${sayDistance(metres)}</strong> to go</p>${fine('In a straight line. Changes as you walk.')}`]
+  return `<p class="away"><strong>${sayDistance(metres)}</strong> away</p>${fine('In a straight line. Changes as you walk.')}`
 }
 
 function refresh() {
-  const reached = lastUnlocked(unlocked)
-
-  stops.forEach((stop, i) => {
-    const panel = $(`#stop-${i + 1} .panel`)
-    if (!panel) return
-    const [state, html] = panelFor(i + 1)
-    if (panel.innerHTML !== html && panel.dataset.html !== html) {
-      const arriving = state === 'here' && panel.dataset.state !== 'here'
-      panel.innerHTML = html
-      panel.dataset.html = html
-      panel.dataset.state = state
-      if (arriving) announce(`You’re at ${stop.shop}. You can unlock stop ${i + 1}.`)
-      else if (problem) announce(problems[problem])
-    }
-  })
-
-  // Somebody who skipped a town still gets in when they reach a later shop.
-  const later = position ? stops.findIndex((stop, i) => !isUncovered(i + 1, unlocked) && arrival(position, stop).state === 'here') + 1 : 0
-  $('.later')?.remove()
-  if (later) {
-    $(`#stop-${reached + 1} .panel`).insertAdjacentHTML(
-      'beforebegin',
-      `<div class="later"><p>You’ve walked ahead to stop ${later}.</p><button class="go" type="button" data-do="unlock" data-stop="${later}">Unlock stop ${later}</button></div>`
-    )
+  const arrived = position ? stops.findIndex((stop, i) => !unlocked[i + 1] && arrival(position, stop, rules).state === 'here') + 1 : 0
+  if (arrived) {
+    unlocked[arrived] = new Date().toISOString()
+    save()
   }
 
-  document.querySelectorAll('.pin').forEach((pin) => pin.toggleAttribute('hidden', !isUncovered(Number(pin.dataset.stop), unlocked)))
-  const showing = stops.filter((_, i) => isUncovered(i + 1, unlocked)).map((stop) => stop.town)
-  $('.map-text').textContent = `Stops showing on the map: ${showing.join(', ')}.`
+  stops.forEach((_, i) => {
+    const panel = $(`#stop-${i + 1} .panel`)
+    const html = panelFor(i + 1)
+    if (panel.dataset.html === html) return
+    panel.innerHTML = html
+    panel.dataset.html = html
+  })
 
-  $('.reset').hidden = !reached
+  if (arrived) reveal(arrived)
+  else if (problem) announce(problems[problem])
+  $('.reset').hidden = !Object.keys(unlocked).length
   markSteps()
+}
+
+// Brings the stop over with its quote still covered, then opens it once it's in view.
+function reveal(number) {
+  const stop = stops[number - 1]
+  const quote = $(`#stop-${number} .quote`)
+  announce(`You’re at ${stop.shop}. ${stop.quote.text} ${stop.quote.by}.`)
+  go(number)
+  if (reducedMotion.matches) return
+
+  quote.classList.add('shut')
+  quote.insertAdjacentHTML('beforeend', flaps)
+  const seen = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return
+      seen.disconnect()
+      setTimeout(() => quote.classList.replace('shut', 'opening'), 700)
+      setTimeout(() => {
+        quote.classList.remove('opening')
+        quote.querySelectorAll('.flap').forEach((flap) => flap.remove())
+      }, 2600)
+    },
+    { threshold: 0.8 }
+  )
+  seen.observe($(`#stop-${number} .card`))
 }
 
 function announce(text) {
   $('.announcer').textContent = text
-}
-
-function unlock(number) {
-  if (!position || arrival(position, stops[number - 1]).state !== 'here') return refresh()
-  unlocked[number] = new Date().toISOString()
-  save()
-  for (let n = 1; n <= stops.length; n++) if (isUncovered(n, unlocked)) uncover(n)
-  refresh()
-  $(`#stop-${number}`).focus({ preventScroll: true })
-  $(`#stop-${number} .quote`).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reducedMotion.matches ? 'auto' : 'smooth' })
-  const next = stops[number]
-  announce(`Stop ${number} unlocked. ${next ? `Stop ${number + 1} is ${next.shop}, ${next.town}.` : 'That’s all eight.'}`)
 }
 
 /* Finding you */
@@ -307,16 +263,15 @@ function pretendPosition() {
 const actions = {
   check: watch,
   go: (button) => go(Number(button.dataset.stop)),
-  unlock: (button) => unlock(Number(button.dataset.stop)),
   map: () => $('.map').showModal(),
   'close-map': () => $('.map').close(),
   reset: () => {
-    if (!confirm('Cover every stop after the first and lose your stamps?')) return
+    if (!confirm('Cover every quote again and lose your stamps?')) return
     unlocked = {}
     save()
     $('.map').close()
-    draw()
     go(1, 'instant')
+    draw()
   },
 }
 
@@ -328,14 +283,7 @@ function onTap(event) {
     return go(Number(item.dataset.stop))
   }
   const button = event.target.closest('button')
-  if (!button) return
-  actions[button.dataset.do]?.(button)
-  if (button.matches('.door')) {
-    button.classList.remove('nope')
-    void button.offsetWidth // restarts the wobble
-    button.classList.add('nope')
-    announce(button.getAttribute('aria-label'))
-  }
+  actions[button?.dataset.do]?.(button)
 }
 
 /* Opening it */
@@ -343,7 +291,7 @@ function onTap(event) {
 function openTrail() {
   $('.app').hidden = false
   draw()
-  go(nextStop(), 'instant')
+  go(nextStop(unlocked, stops.length), 'instant')
   markCurrent()
   $('.stops').addEventListener('scroll', markCurrent, { passive: true })
   addEventListener('resize', () => go(current, 'instant'))
@@ -363,4 +311,4 @@ if (onHomeScreen || (testing && location.search)) openTrail()
 else savingSteps($('.saving'), Boolean(testing))
 
 // Keeps the page working where there's no reception, which is most of the trail.
-if ('serviceWorker' in navigator && (!testing || onHomeScreen || testing.has('offline'))) navigator.serviceWorker.register('sw.js')
+if ('serviceWorker' in navigator && (!testing || onHomeScreen || testing.has('offline'))) navigator.serviceWorker.register(file('sw.js'))

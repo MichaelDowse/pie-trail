@@ -6,7 +6,8 @@ const plus = icon('<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d=
 const more = icon('<path class="thick" d="M5 12h.01M12 12h.01M19 12h.01"/>')
 const menu = icon('<path class="thick" d="M12 5v.01M12 12v.01M12 19v.01"/>')
 
-const lastStep = 'Open <b>Pie Trail</b> from your home screen and allow location when it asks.'
+const appName = document.querySelector('meta[name="apple-mobile-web-app-title"]').content
+const lastStep = `Open <b>${appName}</b> from your home screen and allow location when it asks.`
 
 const phones = {
   iphone: [
