@@ -307,6 +307,10 @@ function openTrail() {
   watch()
 }
 
+// Safari can get here before the styles have, and the carousel can't be measured without them.
+const styles = $('link[rel="stylesheet"]')
+if (!styles.sheet) await new Promise((ready) => ['load', 'error'].forEach((event) => styles.addEventListener(event, ready, { once: true })))
+
 if (onHomeScreen || (testing && location.search)) openTrail()
 else savingSteps($('.saving'), Boolean(testing))
 

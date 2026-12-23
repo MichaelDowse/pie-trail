@@ -24,12 +24,12 @@ On localhost, add one of these to the address to get past the save instructions.
 
 - `stops.js` has the shops, their coordinates, hours and quotes.
 - `trail.js` has the rules: you've arrived within 200 metres of the shop, and your next stop is the one after the furthest you've been.
-- `saving.js` has the instructions for saving it to a home screen.
+- `saving.js` has the instructions for saving it to a home screen. On an iPhone they depend on the version of Safari, and any other browser is sent to Safari. Apple's own steps are at https://support.apple.com/guide/iphone/iphea86e5236/ios.
 - `sw.js` keeps the page working with no reception. Add any new file to its list, and raise the number in `SAVED` with every change you publish, or phones keep a mix of old and new files.
 
 ## The hospital test
 
-`hospital/` is a second trail for testing on foot, with eight spots around Wellington Hospital. It's at https://pietrail.dowse.nz/hospital/ and saves to a home screen as its own app with its own progress. It runs the same code and styles as the pie trail and borrows its quotes, so a change to either shows in both. You have to be within 30 metres of a spot, not 200, because they're only about 100 metres apart. Delete the folder, its lines in `sw.js` and its tests when you've finished with it.
+`hospital/` is a second trail for testing on foot, with five stops from Seddon Terrace in Newtown to the hospital's Grace Neill Block. It's at https://pietrail.dowse.nz/hospital/ and saves to a home screen as its own app with its own progress. It runs the same code and styles as the pie trail and borrows its quotes, so a change to either shows in both. You have to be within 30 metres of a stop, not 200, because they're street corners. Delete the folder, its lines in `sw.js` and its tests when you've finished with it.
 
 ## Putting it online
 

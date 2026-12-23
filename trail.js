@@ -2,7 +2,7 @@
 // which stop is next. No page or phone code in here.
 
 // In metres: how close counts as arrived, how much of the phone's own error to forgive
-// on top, and how vague a fix can be before it can't open a quote.
+// on top, and how vague a fix can be before it can't open a quote. A stop can set its own `within`.
 const pieRules = { within: 200, slack: 100, rough: 500 }
 
 export function metresBetween(a, b) {
@@ -17,10 +17,11 @@ export function metresBetween(a, b) {
 export function arrival(position, stop, { within, slack, rough } = pieRules) {
   const metres = metresBetween(position, stop)
   const accuracy = position.accuracy ?? 0
+  const reach = stop.within ?? within
   if (accuracy > rough) {
-    return { state: metres <= accuracy + within ? 'rough' : 'away', metres }
+    return { state: metres <= accuracy + reach ? 'rough' : 'away', metres }
   }
-  return { state: metres <= within + Math.min(accuracy, slack) ? 'here' : 'away', metres }
+  return { state: metres <= reach + Math.min(accuracy, slack) ? 'here' : 'away', metres }
 }
 
 export function sayDistance(metres) {

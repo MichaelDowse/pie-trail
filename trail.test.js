@@ -49,11 +49,11 @@ test('every stop is in the South Island, runs north to south, and is out of reac
   })
 })
 
-test('the hospital spots are far enough apart that only one opens at a time', () => {
-  assert.equal(spots.length, stops.length)
+test('the hospital stops are far enough apart that only one opens at a time', () => {
+  const reach = (spot) => (spot.within ?? rules.within) + rules.slack
   spots.forEach((spot, i) => {
     assert.ok(spot.quote.text)
-    spots.slice(i + 1).forEach((other) => assert.ok(metresBetween(spot, other) > 2 * (rules.within + rules.slack), `${spot.shop} and ${other.shop}`))
+    spots.slice(i + 1).forEach((other) => assert.ok(metresBetween(spot, other) > reach(spot) + reach(other), `${spot.shop} and ${other.shop}`))
   })
 })
 
@@ -62,4 +62,5 @@ test('at the hospital you have to get closer', () => {
   assert.equal(arrival(north(spots[0], 40, 30), spots[0], rules).state, 'here')
   assert.equal(arrival(north(spots[0], 50, 30), spots[0], rules).state, 'away')
   assert.equal(arrival(north(spots[0], 20, 150), spots[0], rules).state, 'rough')
+  assert.equal(arrival(north(spots.at(-1), 50), spots.at(-1), rules).state, 'here')
 })

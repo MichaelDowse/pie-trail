@@ -71,7 +71,8 @@ h1 span { color: var(--red); }
 .how { margin-top: 28px; padding: 20px 18px; background: var(--paper); border: var(--line); border-radius: 16px; box-shadow: 5px 5px 0 var(--ink); }
 .how h2 { font-size: 26px; line-height: 1.1; }
 .how h2 + p { margin-top: 12px; }
-.how .install { margin-top: 16px; }
+.how :is(.install, .copy) { margin-top: 16px; }
+.web-address { overflow-wrap: anywhere; }
 .how ol { counter-reset: step; }
 .how li { display: flex; gap: 14px; padding: 14px 0; border-bottom: 3px dotted rgb(107 74 51 / 0.5); counter-increment: step; }
 .how li:last-child { border: 0; padding-bottom: 4px; }
@@ -176,7 +177,7 @@ h1 span { color: var(--red); }
 
 .map { width: min(100% - 32px, 440px); max-height: calc(100% - 48px); padding: 20px 18px; text-align: center; color: var(--ink); background: var(--paper); border: var(--line); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); }
 .map::backdrop { background: rgb(59 35 20 / 0.55); }
-.map h2 { font-size: 24px; }
+.map h2 { font-size: 24px; text-wrap: balance; }
 .map svg { display: block; width: 100%; max-height: 52vh; margin: 4px auto 0; }
 .map p { margin: 14px 0; font-size: 14px; color: var(--soft); }
 .map .go { width: 100%; }
