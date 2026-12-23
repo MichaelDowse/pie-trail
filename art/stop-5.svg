@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true">
+<g transform="translate(100 100)">
+<g fill="#3F6B4F" stroke="#3B2314" stroke-width="3">
+<ellipse cx="0" cy="-70" rx="15" ry="24" transform="rotate(45)"></ellipse>
+<ellipse cx="0" cy="-70" rx="15" ry="24" transform="rotate(135)"></ellipse>
+<ellipse cx="0" cy="-70" rx="15" ry="24" transform="rotate(225)"></ellipse>
+<ellipse cx="0" cy="-70" rx="15" ry="24" transform="rotate(315)"></ellipse>
+</g>
+<g stroke="#C8402F" stroke-width="3.5" stroke-linecap="round">
+<g transform="rotate(0)"><line x1="8" y1="0" x2="52" y2="0"></line><circle cx="52" cy="0" r="4.5" fill="#F2C84B" stroke="#3B2314" stroke-width="1.5"></circle></g>
+<g transform="rotate(22.5)"><line x1="8" y1="0" x2="62" y2="0"></line><circle cx="62" cy="0" r="4.5" fill="#F2C84B" stroke="#3B2314" stroke-width="1.5"></circle></g>
+<g transform="rotate(45)"><line x1="8" y1="0" x2="52" y2="0"></line><circle cx="52" cy="0" r="4.5" fill="#F2C84B" stroke="#3B2314" stroke-width="1.5"></circle></g>
+<g transform="rotate(67.5)"><line x1="8" y1="0" x2="62" y2="0"></line><circle cx="62" cy="0" r="4.5" fill="#F2C84B" stroke="#3B2314" stroke-width="1.5"></circle></g>
+<g transform="rotate(90)"><line x1="8" y1="0" x2="52" y2="0"></line><circle cx="52" cy="0" r="4.5" fill="#F2C84B" stroke="#3B2314" stroke-width="1.5"></circle></g>
+<g transform="rotate(112.5)"><line x1="8" y1="0" x2="62" y2="0"></line><circle cx="62" cy="0" r="4.5" fill="#F2C84B" stroke="#3B2314" stroke-width="1.5"></circle></g>
+<g transform="rotate(135)"><line x1="8" y1="0" x2="52" y2="0"></line><circle cx="52" cy="0" r="4.5" fill="#F2C84B" stroke="#3B2314" stroke-width="1.5"></circle></g>
+<g transform="rotate(157.5)"><line x1="8" y1="0" x2="62" y2="0"></line><circle cx="62" cy="0" r="4.5" fill="#F2C84B" stroke="#3B2314" stroke-width="1.5"></circle></g>
+<g transform="rotate(180)"><line x1="8" y1="0" x2="52" y2="0"></line><circle cx="52" cy="0" r="4.5" fill="#F2C84B" stroke="#3B2314" stroke-width="1.5"></circle></g>
+<g transform="rotate(202.5)"><line x1="8" y1="0" x2="62" y2="0"></line><circle cx="62" cy="0" r="4.5" fill="#F2C84B" stroke="#3B2314" stroke-width="1.5"></circle></g>
+<g transform="rotate(225)"><line x1="8" y1="0" x2="52" y2="0"></line><circle cx="52" cy="0" r="4.5" fill="#F2C84B" stroke="#3B2314" stroke-width="1.5"></circle></g>
+<g transform="rotate(247.5)"><line x1="8" y1="0" x2="62" y2="0"></line><circle cx="62" cy="0" r="4.5" fill="#F2C84B" stroke="#3B2314" stroke-width="1.5"></circle></g>
+<g transform="rotate(270)"><line x1="8" y1="0" x2="52" y2="0"></line><circle cx="52" cy="0" r="4.5" fill="#F2C84B" stroke="#3B2314" stroke-width="1.5"></circle></g>
+<g transform="rotate(292.5)"><line x1="8" y1="0" x2="62" y2="0"></line><circle cx="62" cy="0" r="4.5" fill="#F2C84B" stroke="#3B2314" stroke-width="1.5"></circle></g>
+<g transform="rotate(315)"><line x1="8" y1="0" x2="52" y2="0"></line><circle cx="52" cy="0" r="4.5" fill="#F2C84B" stroke="#3B2314" stroke-width="1.5"></circle></g>
+<g transform="rotate(337.5)"><line x1="8" y1="0" x2="62" y2="0"></line><circle cx="62" cy="0" r="4.5" fill="#F2C84B" stroke="#3B2314" stroke-width="1.5"></circle></g>
+</g>
+<circle r="12" fill="#8E2A1D" stroke="#3B2314" stroke-width="3"></circle>
+</g>
+</svg>
