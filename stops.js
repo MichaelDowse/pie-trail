@@ -1,6 +1,9 @@
 export const savedAs = 'pie-trail'
 export const signOff = 'Walk far. Eat pies.'
 
+// Where the app sends word that a quote has opened. See relay/worker.js.
+export const relay = 'https://pie-alerts.dowse.nz'
+
 // The eight stops, in walking order. Coordinates decide when a quote opens,
 // so check them on a map before changing one.
 export const stops = [

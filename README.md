@@ -17,6 +17,7 @@ On localhost, add one of these to the address to get past the save instructions.
 - `?real` opens it with stop 1 left in Havelock.
 - `?at=3` stands you at stop 3. `?at=-43.5,172.6` stands you anywhere else.
 - `?offline` saves the page for use with no reception, as the live site does.
+- `?relay=http://localhost:4390` sends opened quotes to a relay at that address. Without it, none are sent.
 
 "Cover the quotes and start again", under Map, clears your progress.
 
@@ -26,6 +27,16 @@ On localhost, add one of these to the address to get past the save instructions.
 - `trail.js` has the rules: you've arrived within 200 metres of the shop, and your next stop is the one after the furthest you've been.
 - `saving.js` has the instructions for saving it to a home screen. On an iPhone they depend on the version of Safari, and any other browser is sent to Safari. Apple's own steps are at https://support.apple.com/guide/iphone/iphea86e5236/ios.
 - `sw.js` keeps the page working with no reception. Add any new file to its list, and raise the number in `SAVED` with every change you publish, or phones keep a mix of old and new files.
+
+## Knowing when a quote opens
+
+When a quote opens on the pie trail, `tell.js` sends the stop and the time to the relay, and the relay notifies any phone that follows along. With no reception, it waits on the walker's phone and goes the next time the app is open with a signal. The save page and the Map say this happens. The hospital trail doesn't send anything.
+
+The relay is `relay/worker.js`, a Cloudflare Worker called `pie-trail` in Michael's personal account, at https://pie-alerts.dowse.nz. It has a D1 database of the same name bound as `DB`. To change it, paste the file into the Worker's editor and deploy. It isn't updated by pushing to GitHub. If a town changes in `stops.js`, change it in the Worker too. A test checks they match.
+
+To follow along, open the private page on a phone, save it to the home screen and turn on notifications there. The page also lists the last 50 quotes opened. Its address is the relay's address followed by the value named `page` in the database's `settings` table. Anybody with it can see where the walker has been, so keep it out of this repo, which is public.
+
+Anybody can send the relay a made-up arrival, because its address is in the page's source. It only takes a stop number and a time, and stops after 20 in a day.
 
 ## The hospital test
 

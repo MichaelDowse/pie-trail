@@ -1,12 +1,13 @@
 // Answers from the saved copy straight away and fetches a fresh one for next time.
 // Raise the number with every change you publish, so phones fetch the new files as a set.
-const SAVED = 'pie-trail-6'
+const SAVED = 'pie-trail-7'
 const FILES = [
   './',
   'style.css',
   'app.js',
   'saving.js',
   'stops.js',
+  'tell.js',
   'trail.js',
   'manifest.webmanifest',
   'fonts/fraunces-latin.woff2',

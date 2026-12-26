@@ -70,6 +70,7 @@ h1 span { color: var(--red); }
 .friends img:first-child { display: none; }
 .how { margin-top: 28px; padding: 20px 18px; background: var(--paper); border: var(--line); border-radius: 16px; box-shadow: 5px 5px 0 var(--ink); }
 .how h2 { font-size: 26px; line-height: 1.1; }
+.how + .fine { margin-top: 20px; }
 .how h2 + p { margin-top: 12px; }
 .how :is(.install, .copy) { margin-top: 16px; }
 .web-address { overflow-wrap: anywhere; }

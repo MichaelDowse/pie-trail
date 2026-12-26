@@ -1,8 +1,9 @@
 import { arrival, nextStop, sayDistance } from './trail.js'
 import { savingSteps } from './saving.js'
+import { startTelling, tell } from './tell.js'
 
 // The page says which trail it's for. Without a word from it, that's the pies.
-const { stops, savedAs, signOff, rules } = await import(document.documentElement.dataset.trail ?? './stops.js')
+const { stops, savedAs, signOff, rules, relay } = await import(document.documentElement.dataset.trail ?? './stops.js')
 
 const appName = document.querySelector('meta[name="apple-mobile-web-app-title"]').content
 const file = (path) => new URL(path, import.meta.url).href
@@ -15,6 +16,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 //   ?real      leaves stop 1 in Havelock
 //   ?at=3      stands you at stop 3, and ?at=-43.5,172.6 anywhere else
 //   ?offline   saves the page for use with no reception
+//   ?relay=…   sends opened quotes to a relay at that address, and otherwise none are sent
 const testing = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search)
 const onHomeScreen = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches
 
@@ -146,7 +148,7 @@ function panelFor(number) {
   const stop = stops[number - 1]
   if (unlocked[number]) return quotePanel(stop, number)
   if (problem) return `<p class="problem">${problems[problem]}</p>${problem === 'missing' ? '' : checkAgain}`
-  if (!position) return `<p class="looking">Finding you…</p>${fine('Allow location when your phone asks. It isn’t saved or sent anywhere.')}`
+  if (!position) return `<p class="looking">Finding you…</p>${fine(`Allow location when your phone asks. ${relay ? 'It stays on your phone.' : 'It isn’t saved or sent anywhere.'}`)}`
 
   const { state, metres } = arrival(position, stop, rules)
   if (state === 'rough') {
@@ -160,6 +162,7 @@ function refresh() {
   if (arrived) {
     unlocked[arrived] = new Date().toISOString()
     save()
+    tell(arrived, unlocked[arrived])
   }
 
   stops.forEach((_, i) => {
@@ -304,6 +307,9 @@ function openTrail() {
   // The GPS is hard on a battery, so it rests while the app is out of sight. Coming
   // back asks again, which also picks up a change made in the phone's settings.
   document.addEventListener('visibilitychange', () => (document.hidden ? stopWatching() : watch()))
+
+  const tellTo = testing ? testing.get('relay') : relay
+  if (tellTo) startTelling(tellTo)
   watch()
 }
 
