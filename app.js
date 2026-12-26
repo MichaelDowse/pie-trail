@@ -179,13 +179,15 @@ function refresh() {
   markSteps()
 }
 
-// Brings the stop over with its quote still covered, then opens it once it's in view.
+// Brings the stop over with its quote still covered, then opens it once it's in view. The
+// pocket money waits until there's been time to read the quote. The hospital page has none.
 function reveal(number) {
   const stop = stops[number - 1]
   const quote = $(`#stop-${number} .quote`)
   announce(`You’re at ${stop.shop}. ${stop.quote.text} ${stop.quote.by ?? ''}`)
   go(number)
-  if (reducedMotion.matches) return
+  const payUp = (wait) => setTimeout(() => $('.money')?.showModal(), wait)
+  if (reducedMotion.matches) return payUp(2500)
 
   quote.classList.add('shut')
   quote.insertAdjacentHTML('beforeend', flaps)
@@ -198,6 +200,7 @@ function reveal(number) {
         quote.classList.remove('opening')
         quote.querySelectorAll('.flap').forEach((flap) => flap.remove())
       }, 2600)
+      payUp(4500)
     },
     { threshold: 0.8 }
   )
@@ -268,6 +271,7 @@ const actions = {
   go: (button) => go(Number(button.dataset.stop)),
   map: () => $('.map').showModal(),
   'close-map': () => $('.map').close(),
+  'close-money': () => $('.money').close(),
   reset: () => {
     if (!confirm('Cover every quote again and lose your stamps?')) return
     unlocked = {}
@@ -300,7 +304,7 @@ function openTrail() {
   addEventListener('resize', () => go(current, 'instant'))
   addEventListener('keydown', ({ key }) => {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[key]
-    if (step && !$('.map').open) go(Math.min(Math.max(current + step, 1), stops.length))
+    if (step && !$('dialog[open]')) go(Math.min(Math.max(current + step, 1), stops.length))
   })
   document.addEventListener('click', onTap)
 

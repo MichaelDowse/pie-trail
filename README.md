@@ -28,6 +28,10 @@ On localhost, add one of these to the address to get past the save instructions.
 - `saving.js` has the instructions for saving it to a home screen. On an iPhone they depend on the version of Safari, and any other browser is sent to Safari. Apple's own steps are at https://support.apple.com/guide/iphone/iphea86e5236/ios.
 - `sw.js` keeps the page working with no reception. Add any new file to its list, and raise the number in `SAVED` with every change you publish, or phones keep a mix of old and new files.
 
+## The pocket money popup
+
+A couple of seconds after a pie trail quote opens, a popup says pocket money is on its way. It's only words, in `index.html`. The app doesn't send any money, so whoever gets the email has to. The hospital trail doesn't have one.
+
 ## Knowing when a quote opens
 
 When a quote opens on the pie trail, `tell.js` sends the stop and the time to the relay, and the relay emails them to the person following along. With no reception, or if the email fails, it waits on the walker's phone and goes the next time the app is open with a signal. The save page and the Map say this happens. The hospital trail doesn't send anything.

@@ -174,14 +174,17 @@ h1 span { color: var(--red); }
 .steps .next i { color: var(--paper); background: var(--red); border-color: var(--ink); }
 .steps [aria-current] i { transform: scale(1.45); }
 
-/* The map */
+/* The pocket money and the map */
 
-.map { width: min(100% - 32px, 440px); max-height: calc(100% - 48px); padding: 20px 18px; text-align: center; color: var(--ink); background: var(--paper); border: var(--line); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); }
-.map::backdrop { background: rgb(59 35 20 / 0.55); }
+dialog { width: min(100% - 32px, 440px); max-height: calc(100% - 48px); padding: 20px 18px; text-align: center; color: var(--ink); background: var(--paper); border: var(--line); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); }
+dialog::backdrop { background: rgb(59 35 20 / 0.55); }
+dialog .go { width: 100%; }
+.money img { display: block; margin: 0 auto; }
+.money p { margin: 12px 0 20px; font: 700 23px/1.28 var(--serif); text-wrap: balance; }
+
 .map h2 { font-size: 24px; text-wrap: balance; }
 .map svg { display: block; width: 100%; max-height: 52vh; margin: 4px auto 0; }
 .map p { margin: 14px 0; font-size: 14px; color: var(--soft); }
-.map .go { width: 100%; }
 .pin-number { font: 800 13px var(--serif); fill: var(--paper); text-anchor: middle; }
 .key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--soft); }
 .key li { display: flex; align-items: center; gap: 6px; }
