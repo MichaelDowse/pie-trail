@@ -30,11 +30,11 @@ On localhost, add one of these to the address to get past the save instructions.
 
 ## Knowing when a quote opens
 
-When a quote opens on the pie trail, `tell.js` sends the stop and the time to the relay, and the relay notifies any phone that follows along. With no reception, it waits on the walker's phone and goes the next time the app is open with a signal. The save page and the Map say this happens. The hospital trail doesn't send anything.
+When a quote opens on the pie trail, `tell.js` sends the stop and the time to the relay, and the relay emails them to the person following along. With no reception, or if the email fails, it waits on the walker's phone and goes the next time the app is open with a signal. The save page and the Map say this happens. The hospital trail doesn't send anything.
 
-The relay is `relay/worker.js`, a Cloudflare Worker called `pie-trail` in Michael's personal account, at https://pie-alerts.dowse.nz. It has a D1 database of the same name bound as `DB`. To change it, paste the file into the Worker's editor and deploy. It isn't updated by pushing to GitHub. If a town changes in `stops.js`, change it in the Worker too. A test checks they match.
+The relay is `relay/worker.js`, a Cloudflare Worker called `pie-trail` in Michael's personal account, at https://pie-alerts.dowse.nz. To change it, paste the file into the Worker's editor and deploy. It isn't updated by pushing to GitHub. If a town changes in `stops.js`, change it in the Worker too. A test checks they match.
 
-To follow along, open the private page on a phone, save it to the home screen and turn on notifications there. The page also lists the last 50 quotes opened. Its address is the relay's address followed by the value named `page` in the database's `settings` table. Anybody with it can see where the walker has been, so keep it out of this repo, which is public.
+The address it writes to is the Worker's `FOLLOWER` variable. Keep it out of this repo, which is public. A new address has to be added under Email Routing's destination addresses first, and its owner has to click the link Cloudflare sends them.
 
 Anybody can send the relay a made-up arrival, because its address is in the page's source. It only takes a stop number and a time, and stops after 20 in a day.
 
