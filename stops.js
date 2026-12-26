@@ -16,10 +16,7 @@ export const stops = [
     address: '65 Main Road',
     lat: -41.27889,
     lon: 173.76677,
-    quote: {
-      text: 'Afoot and light-hearted I take to the open road, healthy, free, the world before me.',
-      by: 'Walt Whitman, Song of the Open Road',
-    },
+    quote: { text: 'Suffer now and live the rest of your life as a champion.' },
   },
   {
     town: 'Hanmer Springs',
@@ -30,12 +27,7 @@ export const stops = [
     address: 'Jacks Pass Road',
     lat: -42.52193,
     lon: 172.82931,
-    quote: {
-      lang: 'mi',
-      text: 'Whāia te iti kahurangi ki te tūohu koe me he maunga teitei.',
-      meaning: 'Seek the treasure you value most dearly. If you bow your head, let it be to a lofty mountain.',
-      by: 'Whakataukī',
-    },
+    quote: { text: 'Pain is temporary. Swag is forever.' },
   },
   {
     town: 'Methven',
@@ -46,10 +38,7 @@ export const stops = [
     address: '21 Forest Drive',
     lat: -43.63265,
     lon: 171.64628,
-    quote: {
-      text: 'I travel not to go anywhere, but to go. I travel for travel’s sake. The great affair is to move.',
-      by: 'Robert Louis Stevenson, Travels with a Donkey',
-    },
+    quote: { text: 'If the bar ain’t bending, you’re just pretending.' },
   },
   {
     town: 'Lake Tekapo',
@@ -61,10 +50,7 @@ export const stops = [
     lat: -44.00172,
     lon: 170.47258,
     detour: { shop: 'Fairlie Bakehouse', order: 'Pork belly, apple sauce and crackling' },
-    quote: {
-      text: 'In every walk with Nature one receives far more than he seeks.',
-      by: 'John Muir, Steep Trails',
-    },
+    quote: { text: 'I don’t follow dreams, I hunt goals.' },
   },
   {
     town: 'Wānaka',
@@ -76,10 +62,7 @@ export const stops = [
     lat: -44.70868,
     lon: 169.14886,
     detour: { shop: "Sanga's Pies, Cromwell", order: 'The Southlander. Closed weekends' },
-    quote: {
-      text: 'Risk! Risk anything! … Do the hardest thing on earth for you.',
-      by: 'Katherine Mansfield, from her journal, 1922',
-    },
+    quote: { text: 'Silence the puppy, awaken the wolf.' },
   },
   {
     town: 'Arrowtown',
@@ -91,12 +74,7 @@ export const stops = [
     lat: -44.93836,
     lon: 168.83086,
     detour: { shop: "Jimmy's Pies, Roxburgh", order: 'Lamb shank, straight from the source' },
-    quote: {
-      lang: 'mi',
-      text: 'Ahakoa he iti, he pounamu.',
-      meaning: 'Although it is small, it is greenstone.',
-      by: 'Whakataukī',
-    },
+    quote: { text: 'It’s you against you.' },
   },
   {
     town: 'Te Anau',
@@ -107,12 +85,7 @@ export const stops = [
     address: '17 Town Centre',
     lat: -45.4167,
     lon: 167.71245,
-    quote: {
-      lang: 'mi',
-      text: 'Ehara taku toa i te toa takitahi, engari he toa takitini.',
-      meaning: 'My strength is not that of one, but that of many.',
-      by: 'Whakataukī',
-    },
+    quote: { text: 'Pain is weakness leaving the body.' },
   },
   {
     town: 'Invercargill',
@@ -124,8 +97,8 @@ export const stops = [
     lat: -46.41283,
     lon: 168.35712,
     quote: {
-      text: 'Well, George, we knocked the bastard off.',
-      by: 'Edmund Hillary, on his way down from Everest, 1953',
+      text: 'The end of all our exploring will be to arrive where we started.',
+      by: 'T. S. Eliot',
     },
   },
 ]
